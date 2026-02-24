@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ekiti State Judiciary – Judicial Case Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- APP SHELL -->
+  <div id="app">
+    <!-- LOGIN VIEW -->
+    <section id="view-login" class="view is-active">
+      <div class="auth-card">
+        <div class="brand">
+          <div class="crest" aria-hidden="true"></div>
+          <div>
+            <h1>EKITI STATE JUDICIARY</h1>
+            <p>Judicial Case Management System</p>
+          </div>
+        </div>
+        <form id="loginForm" class="form">
+          <label>
+            <span>Username</span>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="Enter username" required />
+          </label>
+          <label>
+            <span>Password</span>
+            <div class="pw-wrap">
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required />
+              <button type="button" class="icon-btn" id="togglePw" title="Show/Hide password">👁️</button>
+            </div>
+          </label>
+          <div class="row between">
+            <label class="chk">
+              <input type="checkbox" id="rememberMe" />
+              <span>Remember Me</span>
+            </label>
+            <button type="button" class="link" id="goForgot">Forgot password?</button>
+          </div>
+          <button class="btn primary w-full" type="submit">Login</button>
+          <div class="note" id="loginNote" role="status" aria-live="polite"></div>
+        </form>
+        <div class="footer-note">© <span id="year"></span> Ekiti State Judiciary</div>
+      </div>
+    </section>
+    <!-- MAIN APP VIEW -->
+    <section id="view-app" class="view">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="crest small" aria-hidden="true"></div>
+          <div class="topbar-title">
+            <div class="kicker">EKITI STATE JUDICIARY</div>
+            <div class="title">Judicial Case Management System</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-pill" id="btnNotifications" title="Notifications">🔔 <span class="badge" id="notifCount">3</span></button>
+          <button class="icon-pill" id="btnSearchTop" title="Search">🔎</button>
+          <div class="user">
+            <span class="user-dot" aria-hidden="true"></span>
+            <button class="user-btn" id="userMenuBtn">
+              <span id="userLabel">Admin</span> ▾
+            </button>
+            <div class="menu" id="userMenu">
+              <button class="menu-item" data-action="profile">Profile</button>
+              <button class="menu-item" data-action="logout">Logout</button>
+            </div>
+          </div>
+          <button class="icon-pill" id="btnSettings" title="Settings">⚙️</button>
+        </div>
+      </header>
+      <!-- LAYOUT -->
+      <div class="layout">
+        <!-- SIDE NAV -->
+        <aside class="sidenav">
+          <div class="nav-group">
+            <div class="nav-title">Navigation</div>
+            <button class="nav-item is-active" data-route="dashboard">🏠 Dashboard</button>
+            <button class="nav-item" data-route="caseManagement">📁 Case Management</button>
+            <button class="nav-item" data-route="caseReport">📄 Case Report</button>
+            <button class="nav-item" data-route="judgmentReport">✅ Judgment Report</button>
+            <button class="nav-item" data-route="judgmentRecord">🧾 Judgment Record View</button>
+            <button class="nav-item" data-route="adjournedCase">⏳ Adjourned Case</button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-title">Input Design</div>
+            <button class="nav-item" data-route="respondentEntry">👤 Respondent Entry</button>
+            <button class="nav-item" data-route="appellantEntry">🧑‍⚖️ Appellant Entry</button>
+            <button class="nav-item" data-route="caseEntry">📝 Case Data Entry</button>
+            <button class="nav-item" data-route="judgeEntry">👨‍⚖️ Judge Data Entry</button>
+            <button class="nav-item" data-route="adjournEntry">📆 Adjourn Entry</button>
+            <button class="nav-item" data-route="accessControl">🔐 Password & Access</button>
+            <button class="nav-item" data-route="inputMedia">📎 Input Media</button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-title">File Design</div>
+            <button class="nav-item" data-route="fileDesign">🗂️ Case File (File Design)</button>
+            <button class="nav-item" data-route="adjournFileDesign">📚 Adjourned File Design</button>
+          </div>
+        </aside>
+        <!-- CONTENT -->
+        <main class="content">
+          <!-- DASHBOARD -->
+          <section class="page is-active" id="page-dashboard">
+            <div class="page-head">
+              <h2>Welcome, <span id="welcomeUser">Admin</span></h2>
+              <p class="muted">Overview of cases and daily activity.</p>
+            </div>
+            <div class="cards">
+              <div class="stat-card">
+                <div class="stat-label">Total Cases</div>
+                <div class="stat-value" id="statTotal">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Pending Cases</div>
+                <div class="stat-value" id="statPending">0</div>
+              </div>
+              <div class="stat-card warn">
+                <div class="stat-label">Today’s Hearings</div>
+                <div class="stat-value" id="statToday">0</div>
+              </div>
+              <div class="stat-card info">
+                <div class="stat-label">New Notifications</div>
+                <div class="stat-value" id="statNotif">3</div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>Upcoming Hearings</h3>
+                  <button class="btn small" id="btnQuickAdd">+ Add Case</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="table" id="tblUpcoming">
+                    <thead>
+                      <tr>
+                        <th>Case Number</th>
+                        <th>Case Title</th>
+                        <th>Status</th>
+                        <th>Next Hearing</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>Recent Activities</h3>
+                </div>
+                <div class="list" id="recentList"></div>
+              </div>
+            </div>
+          </section>
+          <!-- CASE MANAGEMENT -->
+          <section class="page" id="page-caseManagement">
+            <div class="page-head">
+              <h2>Case Management</h2>
+              <p class="muted">Manage all registered cases.</p>
+            </div>
+
+            <div class="toolbar">
+              <div class="tabs">
+                <button class="tab is-active" data-tab="all">All Cases</button>
+                <button class="tab" data-tab="new">New Case</button>
+                <button class="tab" data-tab="details">Case Details</button>
+              </div>
+              <div class="search">
+                <input id="caseSearch" placeholder="Search by case number, party, location..." />
+                <button class="btn" id="caseSearchBtn">Search</button>
+              </div>
+            </div>
+            <div class="panel" id="cm-all">
+              <div class="table-wrap">
+                <table class="table" id="tblCases">
+                  <thead>
+                    <tr>
+                      <th>Case Number</th>
+                      <th>Case Title</th>
+                      <th>Status</th>
+                      <th>Judge</th>
+                      <th>Next Hearing</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="pager">
+                <span class="muted" id="casesPagerLabel"></span>
+                <div class="pager-btns" id="casesPagerBtns"></div>
+              </div>
+            </div>
+            <div class="panel hidden" id="cm-new">
+              <h3>New Case (Quick Create)</h3>
+              <form id="quickCaseForm" class="form grid-form">
+                <label>
+                  <span>Case Number</span>
+                  <input required id="qcCaseNo" placeholder="e.g., 50010029" />
+                </label>
+                <label>
+                  <span>Case Title</span>
+                  <input required id="qcTitle" placeholder="e.g., State v. Bello" />
+                </label>
+                <label>
+                  <span>Status</span>
+                  <select id="qcStatus">
+                    <option>Scheduled</option>
+                    <option>Pending</option>
+                    <option>Adjourned</option>
+                    <option>Concluded</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Presiding Judge</span>
+                  <input id="qcJudge" placeholder="e.g., Saka Afuye" />
+                </label>
+                <label>
+                  <span>Next Hearing</span>
+                  <input type="date" id="qcNextHearing" />
+                </label>
+                <div class="row gap">
+                  <button class="btn primary" type="submit">Save</button>
+                  <button class="btn" type="button" id="qcReset">Cancel</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel hidden" id="cm-details">
+              <h3>Case Details</h3>
+              <div class="muted">Open a case from the table to view details here.</div>
+              <div id="caseDetailsCard" class="details-card"></div>
+            </div>
+          </section>
+
+          <!-- CASE REPORT -->
+          <section class="page" id="page-caseReport">
+            <div class="page-head">
+              <h2>All Cases / Case Report</h2>
+              <p class="muted">Structured report view for case monitoring.</p>
+            </div>
+            <div class="toolbar">
+              <div class="filter">
+                <label class="inline">
+                  <span>Filter By:</span>
+                  <select id="caseReportFilter">
+                    <option value="any">Any</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Adjourned">Adjourned</option>
+                    <option value="Concluded">Concluded</option>
+                  </select>
+                </label>
+              </div>
+              <div class="search">
+                <input id="caseReportSearch" placeholder="Search in report..." />
+                <button class="btn" id="caseReportSearchBtn">Search</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="table" id="tblCaseReport">
+                  <thead>
+                    <tr>
+                      <th>S/No</th>
+                      <th>Appellant</th>
+                      <th>Respondent</th>
+                      <th>Case No</th>
+                      <th>Location</th>
+                      <th>Date of Hearing</th>
+                      <th>Presiding Judge</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="pager">
+                <span class="muted" id="caseReportPagerLabel"></span>
+                <div class="pager-btns" id="caseReportPagerBtns"></div>
+              </div>
+            </div>
+          </section>
+          <!-- JUDGMENT REPORT -->
+          <section class="page" id="page-judgmentReport">
+            <div class="page-head">
+              <h2>All Judgments / Judgment Report</h2>
+              <p class="muted">Final decisions recorded and preserved (read-only).</p>
+            </div>
+            <div class="toolbar">
+              <div class="filter">
+                <label class="inline">
+                  <span>Filter By:</span>
+                  <select id="judgmentFilter">
+                    <option value="any">Any</option>
+                    <option value="Guilty">Guilty</option>
+                    <option value="Dismissed">Dismissed</option>
+                    <option value="Acquitted">Acquitted</option>
+                    <option value="Discharged">Discharged</option>
+                  </select>
+                </label>
+              </div>
+              <div class="search">
+                <input id="judgmentSearch" placeholder="Search by case no, parties, judge..." />
+                <button class="btn" id="judgmentSearchBtn">Search</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="table" id="tblJudgmentReport">
+                  <thead>
+                    <tr>
+                      <th>S/No</th>
+                      <th>Case No</th>
+                      <th>Appellant</th>
+                      <th>Respondent</th>
+                      <th>Location</th>
+                      <th>Hearing Date</th>
+                      <th>Judge</th>
+                      <th>Judgment Date</th>
+                      <th>Judgment</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="pager">
+                <span class="muted" id="judgmentPagerLabel"></span>
+                <div class="pager-btns" id="judgmentPagerBtns"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- JUDGMENT RECORD VIEW -->
+          <section class="page" id="page-judgmentRecord">
+            <div class="page-head">
+              <h2>Judgment Record</h2>
+              <p class="muted">Detailed read-only view of a concluded judgment.</p>
+            </div>
+            <div class="panel">
+              <div class="row between">
+                <div class="crumb muted">All Cases / Judgment Record</div>
+                <button class="btn warn" id="backToJudgments">Back to Judgment Report</button>
+              </div>
+              <h3 id="jrTitle">Judgment Record for Case Number: —</h3>
+              <div class="grid-2">
+                <div class="panel soft">
+                  <h4>Case Details</h4>
+                  <div class="kv" id="jrDetails"></div>
+
+                  <h4 class="mt">Judgment Decision</h4>
+                  <div class="box" id="jrDecision"></div>
+
+                  <div class="row between mt">
+                    <div class="muted" id="jrDate">Date of Judgment: —</div>
+                    <button class="btn small" id="jrAddReport">Add Report</button>
+                  </div>
+
+                  <h4 class="mt">Related Files</h4>
+                  <div class="files" id="jrFiles"></div>
+                </div>
+                <div class="panel soft">
+                  <h4>Audio Transcript</h4>
+                  <div class="audio">
+                    <div class="audio-controls">
+                      <button class="icon-btn" id="audioRec" title="Record">⏺</button>
+                      <button class="icon-btn" id="audioStop" title="Stop">⏹</button>
+                      <button class="icon-btn" id="audioPlay" title="Play">▶️</button>
+                      <div class="wave" aria-hidden="true"></div>
+                      <div class="muted">20:45</div>
+                    </div>
+                    <div class="muted small">Demo UI only (no real recording).</div>
+                  </div>
+                  <h4 class="mt">Transcript Summary</h4>
+                  <div class="box" id="jrTranscript"></div>
+
+                  <h4 class="mt">Judgment Text</h4>
+                  <div class="box" id="jrText"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- ADJOURNED CASE -->
+          <section class="page" id="page-adjournedCase">
+            <div class="page-head">
+              <h2>Adjourned Case</h2>
+              <p class="muted">Track adjourned cases and next hearing schedules.</p>
+            </div>
+            <div class="toolbar">
+              <div class="filter">
+                <label class="inline">
+                  <span>Filter By:</span>
+                  <select id="adjFilter">
+                    <option value="any">Any</option>
+                    <option value="Adjourned">Adjourned</option>
+                    <option value="Scheduled">Scheduled</option>
+                  </select>
+                </label>
+              </div>
+              <div class="search">
+                <input id="adjSearch" placeholder="Search adjourned cases..." />
+                <button class="btn" id="adjSearchBtn">Search</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="table" id="tblAdjourned">
+                  <thead>
+                    <tr>
+                      <th>S/No</th>
+                      <th>Appellant</th>
+                      <th>Respondent</th>
+                      <th>Case No</th>
+                      <th>Date Adjourned</th>
+                      <th>Next Hearing</th>
+                      <th>Judge</th>
+                      <th>Lawyer</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="pager">
+                <span class="muted" id="adjPagerLabel"></span>
+                <div class="pager-btns" id="adjPagerBtns"></div>
+              </div>
+            </div>
+          </section>
+          <!-- RESPONDENT ENTRY -->
+          <section class="page" id="page-respondentEntry">
+            <div class="page-head">
+              <h2>Respondent Data Entry</h2>
+              <p class="muted">Capture respondent details securely.</p>
+            </div>
+            <div class="panel">
+              <form id="formRespondent" class="form grid-form">
+                <label>
+                  <span>Name of Respondent</span>
+                  <input required id="rName" placeholder="e.g., Bello" />
+                </label>
+                <label>
+                  <span>Case Number</span>
+                  <input required id="rCaseNo" placeholder="e.g., 50010021" />
+                </label>
+                <label>
+                  <span>Occupation</span>
+                  <input id="rOcc" placeholder="e.g., Civil Servant" />
+                </label>
+                <label>
+                  <span>Address</span>
+                  <input id="rAddr" placeholder="e.g., Ado-Ekiti" />
+                </label>
+                <label class="full">
+                  <span>Medical Report (Optional)</span>
+                  <input type="file" id="rMed" />
+                </label>
+
+                <label class="full">
+                  <span>Property Involved</span>
+                  <textarea id="rProp" placeholder="Describe properties involved..."></textarea>
+                </label>
+
+                <label class="full">
+                  <span>Case Details</span>
+                  <textarea id="rDetails" placeholder="Summary of respondent-related case details..."></textarea>
+                </label>
+
+                <label>
+                  <span>Date of Respondent Entry</span>
+                  <input type="date" id="rDate" />
+                </label>
+
+                <div class="row gap">
+                  <button class="btn primary" type="submit">Save</button>
+                  <button class="btn" type="button" id="rCancel">Cancel</button>
+                </div>
+
+                <div class="note" id="rNote"></div>
+              </form>
+            </div>
+          </section>
+
+          <!-- APPELLANT ENTRY -->
+          <section class="page" id="page-appellantEntry">
+            <div class="page-head">
+              <h2>Appellant Data Entry</h2>
+              <p class="muted">Capture appellant details securely.</p>
+            </div>
+            <div class="panel">
+              <form id="formAppellant" class="form grid-form">
+                <label>
+                  <span>Name of Appellant</span>
+                  <input required id="aName" placeholder="e.g., Bolaji" />
+                </label>
+                <label>
+                  <span>Case Number</span>
+                  <input required id="aCaseNo" placeholder="e.g., 50010021" />
+                </label>
+                <label>
+                  <span>Occupation</span>
+                  <input id="aOcc" placeholder="e.g., Trader" />
+                </label>
+                <label>
+                  <span>Address</span>
+                  <input id="aAddr" placeholder="e.g., Ikere-Ekiti" />
+                </label>
+
+                <label class="full">
+                  <span>Medical Report (Optional)</span>
+                  <input type="file" id="aMed" />
+                </label>
+
+                <label class="full">
+                  <span>Property Involved</span>
+                  <textarea id="aProp" placeholder="Describe properties involved..."></textarea>
+                </label>
+
+                <label class="full">
+                  <span>Case Details</span>
+                  <textarea id="aDetails" placeholder="Summary of appellant-related case details..."></textarea>
+                </label>
+
+                <label>
+                  <span>Date of Appeal</span>
+                  <input type="date" id="aDate" />
+                </label>
+
+                <div class="row gap">
+                  <button class="btn primary" type="submit">Save</button>
+                  <button class="btn" type="button" id="aCancel">Cancel</button>
+                </div>
+
+                <div class="note" id="aNote"></div>
+              </form>
+            </div>
+          </section>
+
+          <!-- CASE DATA ENTRY -->
+          <section class="page" id="page-caseEntry">
+            <div class="page-head">
+              <h2>Case Data Entry</h2>
+              <p class="muted">Create or update core case records.</p>
+            </div>
+
+            <div class="panel">
+              <form id="formCase" class="form grid-form">
+                <label>
+                  <span>Name of Appellant</span>
+                  <input required id="cAppellant" placeholder="e.g., Bolaji" />
+                </label>
+                <label>
+                  <span>Name of Respondent</span>
+                  <input required id="cRespondent" placeholder="e.g., Bello" />
+                </label>
+                <label>
+                  <span>Case Number</span>
+                  <input required id="cCaseNo" placeholder="e.g., 50010021" />
+                </label>
+                <label>
+                  <span>Location of Occurrence</span>
+                  <input id="cLoc" placeholder="e.g., Ado-Ekiti" />
+                </label>
+                <label>
+                  <span>Date of Hearing</span>
+                  <input type="date" id="cHearDate" />
+                </label>
+                <label>
+                  <span>Presiding Judge</span>
+                  <input id="cJudge" placeholder="e.g., Saka Afuye" />
+                </label>
+                <label>
+                  <span>Lawyer</span>
+                  <input id="cLawyer" placeholder="e.g., Akin Ademola" />
+                </label>
+                <label>
+                  <span>Date Adjourned (if any)</span>
+                  <input type="date" id="cAdjDate" />
+                </label>
+
+                <label class="full">
+                  <span>Case Details</span>
+                  <textarea id="cDetails" placeholder="Brief case details..."></textarea>
+                </label>
+
+                <label>
+                  <span>Judgment Status</span>
+                  <select id="cStatus">
+                    <option>Scheduled</option>
+                    <option>Pending</option>
+                    <option>Adjourned</option>
+                    <option>Concluded</option>
+                  </select>
+                </label>
+
+                <div class="row gap">
+                  <button class="btn primary" type="submit">Save</button>
+                  <button class="btn" type="button" id="cCancel">Cancel</button>
+                </div>
+
+                <div class="note" id="cNote"></div>
+              </form>
+            </div>
+          </section>
+
+          <!-- JUDGE DATA ENTRY -->
+          <section class="page" id="page-judgeEntry">
+            <div class="page-head">
+              <h2>Judge Data Entry</h2>
+              <p class="muted">Restricted module for recording judicial decisions.</p>
+            </div>
+
+            <div class="panel">
+              <form id="formJudge" class="form grid-form">
+                <label class="full">
+                  <span>Case Number</span>
+                  <input required id="jCaseNo" placeholder="e.g., 50010021" />
+                </label>
+                <label>
+                  <span>Location of Occurrence</span>
+                  <input id="jLoc" placeholder="e.g., Ado-Ekiti" />
+                </label>
+                <label>
+                  <span>Date of Hearing</span>
+                  <input type="date" id="jHearDate" />
+                </label>
+                <label>
+                  <span>Presiding Judge</span>
+                  <input id="jJudge" placeholder="e.g., Saka Afuye" />
+                </label>
+                <label>
+                  <span>Lawyer</span>
+                  <input id="jLawyer" placeholder="e.g., Akin Ademola" />
+                </label>
+
+                <label class="full">
+                  <span>Judgment Decision</span>
+                  <textarea id="jDecision" placeholder="Enter the decision summary..."></textarea>
+                </label>
+
+                <label>
+                  <span>Date of Entry</span>
+                  <input type="date" id="jEntryDate" />
+                </label>
+
+                <div class="row gap">
+                  <button class="btn primary" type="submit">Save Judgment</button>
+                  <button class="btn" type="button" id="jCancel">Cancel</button>
+                </div>
+
+                <div class="note" id="jNote"></div>
+              </form>
+            </div>
+          </section>
+
+          <!-- ADJOURN ENTRY -->
+          <section class="page" id="page-adjournEntry">
+            <div class="page-head">
+              <h2>Adjourned Case Data Entry</h2>
+              <p class="muted">Record adjournment and next hearing date.</p>
+            </div>
+
+            <div class="panel">
+              <form id="formAdjourn" class="form grid-form">
+                <label class="full">
+                  <span>Name of Appellant</span>
+                  <input required id="adApp" placeholder="e.g., Bolaji" />
+                </label>
+                <label class="full">
+                  <span>Name of Respondent</span>
+                  <input required id="adResp" placeholder="e.g., Bello" />
+                </label>
+                <label>
+                  <span>Case Number</span>
+                  <input required id="adCaseNo" placeholder="e.g., 50010021" />
+                </label>
+                <label>
+                  <span>Assigned Lawyer</span>
+                  <input id="adLawyer" placeholder="e.g., Akin Ademola" />
+                </label>
+                <label>
+                  <span>Presiding Judge</span>
+                  <input id="adJudge" placeholder="e.g., Saka Afuye" />
+                </label>
+
+                <label class="full">
+                  <span>Reason for Adjournment</span>
+                  <textarea id="adReason" placeholder="Enter reason for adjournment..."></textarea>
+                </label>
+
+                <label>
+                  <span>Date Adjourned</span>
+                  <input type="date" id="adDate" />
+                </label>
+                <label>
+                  <span>Next Hearing Date</span>
+                  <input type="date" id="adNext" />
+                </label>
+
+                <div class="row gap">
+                  <button class="btn primary" type="submit">Save</button>
+                  <button class="btn" type="button" id="adCancel">Cancel</button>
+                </div>
+
+                <div class="note" id="adNote"></div>
+              </form>
+            </div>
+          </section>
+
+          <!-- ACCESS CONTROL -->
+          <section class="page" id="page-accessControl">
+            <div class="page-head">
+              <h2>Password & Access Control</h2>
+              <p class="muted">Administrator-only access control and password reset.</p>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <h3>Forgot Password</h3>
+                <form id="formForgot" class="form">
+                  <label>
+                    <span>Email Address</span>
+                    <input type="email" id="fpEmail" placeholder="user@court.gov.ng" required />
+                  </label>
+                  <label>
+                    <span>New Password</span>
+                    <input type="password" id="fpNew" placeholder="New password" required />
+                    <div class="muted small" id="pwStrength">Strength: —</div>
+                  </label>
+                  <label>
+                    <span>Confirm New Password</span>
+                    <input type="password" id="fpConfirm" placeholder="Confirm new password" required />
+                  </label>
+                  <div class="row gap">
+                    <button class="btn primary" type="submit">Reset Password</button>
+                    <button class="btn" type="button" id="fpCancel">Cancel</button>
+                  </div>
+                  <div class="note" id="fpNote"></div>
+                </form>
+              </div>
+
+              <div class="panel">
+                <h3>User Admin Access Control</h3>
+                <form id="formAccess" class="form">
+                  <label>
+                    <span>Select User</span>
+                    <select id="acUser">
+                      <option>Registrar – Ado-Ekiti</option>
+                      <option>Court Clerk – Ikere-Ekiti</option>
+                      <option>Judge – High Court</option>
+                      <option>Admin – System</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Assign Role</span>
+                    <select id="acRole">
+                      <option>Admin</option>
+                      <option>Judge</option>
+                      <option>Registrar</option>
+                      <option>Court Clerk</option>
+                      <option>Read-only</option>
+                    </select>
+                  </label>
+
+                  <div class="toggles">
+                    <div class="toggle">
+                      <span>Case Management</span>
+                      <label class="switch"><input type="checkbox" checked /><span></span></label>
+                    </div>
+                    <div class="toggle">
+                      <span>User Management</span>
+                      <label class="switch"><input type="checkbox" /><span></span></label>
+                    </div>
+                    <div class="toggle">
+                      <span>Judge Management</span>
+                      <label class="switch"><input type="checkbox" checked /><span></span></label>
+                    </div>
+                    <div class="toggle">
+                      <span>Report Management</span>
+                      <label class="switch"><input type="checkbox" checked /><span></span></label>
+                    </div>
+                  </div>
+
+                  <div class="row gap">
+                    <button class="btn primary" type="submit">Save</button>
+                    <button class="btn" type="button" id="acCancel">Cancel</button>
+                  </div>
+
+                  <div class="note" id="acNote"></div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- INPUT MEDIA -->
+          <section class="page" id="page-inputMedia">
+            <div class="page-head">
+              <h2>Input Media and Data Capture</h2>
+              <p class="muted">Attachments, images, scanner uploads, and audio (UI demo).</p>
+            </div>
+
+            <div class="grid-3">
+              <div class="panel">
+                <h3>File Attachments</h3>
+                <div class="files" id="mediaFiles"></div>
+                <div class="row gap mt">
+                  <input type="file" id="mediaFilePick" multiple />
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3>Image Capture</h3>
+                <div class="img-box" id="imgPreview">No image</div>
+                <div class="row gap mt">
+                  <input type="file" id="imgPick" accept="image/*" />
+                  <button class="btn" type="button" id="imgClear">Clear</button>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3>Document Scanner</h3>
+                <div class="doc-box" id="docPreview">No document</div>
+                <div class="row gap mt">
+                  <input type="file" id="docPick" accept=".pdf,.doc,.docx,image/*" />
+                  <button class="btn" type="button" id="docClear">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel mt">
+              <h3>Audio Recording (Demo)</h3>
+              <div class="audio">
+                <div class="audio-controls">
+                  <button class="icon-btn" title="Record">⏺</button>
+                  <button class="icon-btn" title="Stop">⏹</button>
+                  <button class="icon-btn" title="Play">▶️</button>
+                  <div class="wave" aria-hidden="true"></div>
+                  <button class="btn small" type="button">Save Audio</button>
+                </div>
+                <div class="muted small">Demo UI only.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- FILE DESIGN (CASE FILE SCREEN) -->
+          <section class="page" id="page-fileDesign">
+            <div class="page-head">
+              <h2>All Cases / Case File</h2>
+              <p class="muted">File design view: case details, attachments, history, notes.</p>
+            </div>
+
+            <div class="panel">
+              <h3 id="caseFileTitle">File for Case Number: —</h3>
+
+              <div class="grid-2">
+                <div class="panel soft">
+                  <h4>Case Details</h4>
+                  <div class="kv" id="cfDetails"></div>
+
+                  <h4 class="mt">Medical Report</h4>
+                  <div class="files" id="cfMedical"></div>
+
+                  <h4 class="mt">Case History</h4>
+                  <div class="timeline" id="cfHistory"></div>
+                </div>
+
+                <div class="panel soft">
+                  <h4>Attachments</h4>
+                  <div class="files" id="cfAttachments"></div>
+                  <div class="row mt">
+                    <button class="btn small" type="button" id="cfManage">Manage Attachments</button>
+                  </div>
+
+                  <h4 class="mt">Case Notes</h4>
+                  <textarea id="cfNote" placeholder="Add case note..."></textarea>
+                  <div class="row mt">
+                    <button class="btn primary" type="button" id="cfSaveNote">Save Note</button>
+                  </div>
+                  <div class="note" id="cfNoteMsg"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ADJOURNED FILE DESIGN -->
+          <section class="page" id="page-adjournFileDesign">
+            <div class="page-head">
+              <h2>All Cases / Adjourned Case File</h2>
+              <p class="muted">File design view for adjourned cases.</p>
+            </div>
+
+            <div class="panel">
+              <h3 id="adjFileTitle">Adjourned Case: —</h3>
+
+              <div class="banner warn">
+                <div class="banner-icon">!</div>
+                <div>
+                  <div class="banner-title" id="adjBannerTitle">This case was adjourned.</div>
+                  <div class="banner-sub" id="adjBannerSub">Next Hearing Date: —</div>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="panel soft">
+                  <h4>Case Details</h4>
+                  <div class="kv" id="afDetails"></div>
+
+                  <h4 class="mt">Notes</h4>
+                  <textarea id="afNote" placeholder="Add adjournment note..."></textarea>
+                  <button class="btn primary mt" id="afSaveNote" type="button">Save Note</button>
+                  <div class="note" id="afNoteMsg"></div>
+                </div>
+
+                <div class="panel soft">
+                  <h4>Reason for Adjournment</h4>
+                  <div class="box" id="afReason"></div>
+
+                  <h4 class="mt">Next Adjourned Hearing</h4>
+                  <div class="calendar" id="afCalendar"></div>
+                </div>
+
+                <div class="panel soft">
+                  <h4>Related Files</h4>
+                  <div class="files" id="afFiles"></div>
+                  <button class="btn small mt" type="button">Manage Attachments</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </section>
+
+    <!-- MODAL -->
+    <div class="modal hidden" id="modal">
+      <div class="modal-backdrop" data-close="true"></div>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modalTitle">Record</h3>
+          <button class="icon-btn" id="modalClose" title="Close">✖</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot">
+          <button class="btn" id="modalOk">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
